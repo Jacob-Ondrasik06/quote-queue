@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <meta
+      name="description"
+      content="Sort outstanding quotes, spot messy records and review drafts before exporting. A local browser tool by Jacob Ondrasik."
+    />
+    <title>Quote Queue · Jacob Ondrasik</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#11483e" />
+            <path
+              d="M10 12h17M10 19h11M10 26h7"
+              stroke="white"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <path
+              d="m22 25 3 3 6-8"
+              fill="none"
+              stroke="#c6f48e"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="3"
+            /></svg
+          >Quote Queue
+        </div>
+        <nav>
+          <a href="https://jacob-ondrasik06.github.io/">Jacob Ondrasik</a>
+          <a href="https://github.com/Jacob-Ondrasik06/quote-queue"
+            >Source ↗</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading bar">
+        <div>
+          <h1>Who needs a follow-up?</h1>
+          <p id="summary" aria-live="polite"></p>
+        </div>
+        <div class="tools">
+          <button id="reset">Load sample</button>
+          <button id="import" class="primary">
+            <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M10 13V2m-5 5 5-5 5 5M3 12v5h14v-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              /></svg
+            >Import CSV
+          </button>
+          <input type="file" id="file" accept=".csv,text/csv" hidden />
+        </div>
+      </div>
+      <noscript
+        >Turn on JavaScript to review the sample or import a
+        spreadsheet.</noscript
+      >
+      <div class="strip bar">
+        <span id="dataset">Fictional sample</span>
+        <label
+          >As of
+          <input
+            type="date"
+            id="date"
+            required
+            min="1900-01-01"
+            max="9999-12-31"
+        /></label>
+        <label
+          >Follow up after
+          <select id="days">
+            <option value="3">3 days</option>
+            <option value="5" selected>5 days</option>
+            <option value="7">7 days</option>
+            <option value="14">14 days</option>
+          </select></label
+        >
+        <button
+          class="link"
+          id="format"
+          aria-expanded="false"
+          aria-controls="help"
+        >
+          CSV guide
+        </button>
+      </div>
+      <div id="help" hidden>
+        <p>
+          Try the <a href="sample.csv" download>sample CSV</a> or use an
+          anonymized UTF-8 file up to 1 MB and 5,000 quotes. Include these six
+          columns in any order.
+        </p>
+        <code>quote_id, customer, service, amount, last_contact, status</code>
+        <p>
+          Use US dollars, YYYY-MM-DD dates, and one row per quote. Only “open”
+          is eligible. Record opt-outs as “do not contact”. Names match across
+          case and spacing. Check consent and recent replies yourself before
+          using a draft. Totals show quote amounts only. Actual sales are
+          unknown.
+        </p>
+        <p>
+          Files stay in this tab. Refreshing clears the session. Check exported
+          files before sharing.
+        </p>
+      </div>
+      <p role="alert" id="error" hidden></p>
+      <div class="filters" role="group" aria-label="Filter by decision">
+        <button data-bucket="due"><span>Due now</span><b></b></button>
+        <button data-bucket="check"><span>Check data</span><b></b></button>
+        <button data-bucket="wait"><span>Waiting</span><b></b></button>
+        <button data-bucket="skip"><span>Excluded</span><b></b></button>
+      </div>
+      <div class="workspace">
+        <section class="inbox" aria-label="Quotes">
+          <div class="listhead bar">
+            <span id="order">Oldest first</span><span>Quote value</span>
+          </div>
+          <div id="list"></div>
+        </section>
+        <section id="detail" aria-label="Selected quote">
+          <h2 id="empty" hidden>No quotes in this group.</h2>
+          <div id="selected">
+            <div class="bar title">
+              <h2 id="customer"></h2>
+              <span id="number"></span>
+            </div>
+            <p id="service"></p>
+            <p id="reason"></p>
+            <div id="editor">
+              <label for="draft">Follow-up draft</label>
+              <textarea
+                id="draft"
+                rows="6"
+                maxlength="5000"
+                spellcheck="false"
+              ></textarea>
+              <div class="bar action">
+                <span id="hint">Nothing is sent.</span
+                ><button id="approve" class="primary">
+                  Approve for export
+                </button>
+              </div>
+            </div>
+            <p id="hold">
+              Drafting is off for this record. Update your source file and
+              import it again if the details change.
+            </p>
+          </div>
+        </section>
+      </div>
+      <div class="bar export">
+        <div>
+          <strong id="count" role="status"></strong>
+          <p>Approve each draft separately. Edits remove approval.</p>
+        </div>
+        <div class="tools">
+          <button id="audit">Decision log</button
+          ><button id="save" class="primary" disabled>Export drafts</button>
+        </div>
+      </div>
+      <p class="privacy">
+        Local processing · No email connection · Reloading clears your work
+      </p>
+    </main>
+    <footer class="wrap bar">
+      <div>
+        <b>Still tracking quotes by hand?</b>
+        <p>I can adapt this to the columns and rules your team uses.</p>
+      </div>
+      <nav>
+        <a href="https://jacob-ondrasik06.github.io/workflow-payback/"
+          >Estimate time saved ↗</a
+        >
+        <a href="https://www.linkedin.com/in/jacob-ondrasik/"
+          >Talk to Jacob ↗</a
+        >
+      </nav>
+    </footer>
+  </body>
+</html>
